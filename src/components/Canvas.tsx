@@ -1,5 +1,4 @@
-
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
 import { useDroppable } from "@dnd-kit/core";
 import {
@@ -9,6 +8,7 @@ import {
 
 import { useBuilderStore } from "../state/builderStore";
 import Block from "./Block";
+import { useShallow } from "zustand/shallow";
 
 export default function Canvas() {
   const blocks = useBuilderStore((state) => state.blocks);
@@ -17,24 +17,25 @@ export default function Canvas() {
   const removeBlock = useBuilderStore((state) => state.removeBlock);
 
   // Keep block IDs stable when the blocks array has not changed.
-  const blockIds = useMemo(
-    () => blocks.map((block) => block.id),
-    [blocks]
-  );
 
+  const blockIds = useBuilderStore(
+    useShallow((state) => {
+      return state.blocks.map((block) => block.id);
+    }),
+  );
   // Keep event handlers stable for memoized blocks.
   const handleSelect = useCallback(
     (id: string) => {
       selectBlock(id);
     },
-    [selectBlock]
+    [selectBlock],
   );
 
   const handleDelete = useCallback(
     (id: string) => {
       removeBlock(id);
     },
-    [removeBlock]
+    [removeBlock],
   );
 
   // Make the canvas a drop area.
